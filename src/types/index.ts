@@ -9,8 +9,9 @@ export interface Order {
 }
 
 export enum OrderStatus {
-  Created = 0,
-  Completed = 1
+  Listed = 0,      // Item listed (buyer = address(0))
+  Created = 1,     // Order created (buyer paid)
+  Completed = 2    // Completed
 }
 
 export interface Token {
