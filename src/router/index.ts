@@ -8,6 +8,16 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/Home.vue')
   },
   {
+    path: '/marketplace',
+    name: 'Marketplace',
+    component: () => import('../views/Marketplace.vue')
+  },
+  {
+    path: '/create-listing',
+    name: 'CreateListing',
+    component: () => import('../views/CreateListing.vue')
+  },
+  {
     path: '/create',
     name: 'CreateOrder',
     component: () => import('../views/CreateOrder.vue')
