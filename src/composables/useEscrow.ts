@@ -104,7 +104,7 @@ export function useEscrow() {
       const hash = await writeContract(config, {
         address: CONTRACTS.ESCROW,
         abi: ESCROW_ABI,
-        functionName: 'updatePlatformFee',  // 根據 ABI，正確的函數名稱
+        functionName: 'updatePlatformFee',  // Based on ABI, correct function name
         args: [newFee]
       })
 
@@ -149,15 +149,104 @@ export function useEscrow() {
     })
   }
 
+  // New: Seller lists item
+  const createListing = async (
+    token: Address,
+    price: bigint,
+    itemDescription: string
+  ) => {
+    try {
+      const hash = await writeContract(config, {
+        address: CONTRACTS.ESCROW,
+        abi: ESCROW_ABI,
+        functionName: 'createListing',
+        args: [token, price, itemDescription]
+      })
+
+      const receipt = await waitForTransactionReceipt(config, { hash })
+      
+      // Extract orderId from logs
+      const log = receipt.logs.find(log => 
+        log.address.toLowerCase() === CONTRACTS.ESCROW.toLowerCase()
+      )
+      
+      return { hash, receipt, log }
+    } catch (error) {
+      console.error('Failed to create listing:', error)
+      throw error
+    }
+  }
+
+  // New: Buyer purchases listed item
+  const buyListing = async (
+    orderId: bigint,
+    permit: PermitSingle,
+    signature: Address
+  ) => {
+    try {
+      const hash = await writeContract(config, {
+        address: CONTRACTS.ESCROW,
+        abi: ESCROW_ABI,
+        functionName: 'buyListing',
+        args: [orderId, permit, signature] as any
+      })
+
+      const receipt = await waitForTransactionReceipt(config, { hash })
+      return { hash, receipt }
+    } catch (error) {
+      console.error('Failed to buy listing:', error)
+      throw error
+    }
+  }
+
+  // New: Get all active listing IDs
+  const getActiveListings = async (): Promise<bigint[]> => {
+    try {
+      const listings = await readContract(config, {
+        address: CONTRACTS.ESCROW,
+        abi: ESCROW_ABI,
+        functionName: 'getActiveListings'
+      })
+
+      return listings as bigint[]
+    } catch (error) {
+      console.error('Failed to get active listings:', error)
+      throw error
+    }
+  }
+
+  const watchListingCreated = (callback: (log: any) => void) => {
+    return watchContractEvent(config, {
+      address: CONTRACTS.ESCROW,
+      abi: ESCROW_ABI,
+      eventName: 'ListingCreated',
+      onLogs: callback
+    })
+  }
+
+  const watchListingPurchased = (callback: (log: any) => void) => {
+    return watchContractEvent(config, {
+      address: CONTRACTS.ESCROW,
+      abi: ESCROW_ABI,
+      eventName: 'ListingPurchased',
+      onLogs: callback
+    })
+  }
+
   return {
     createOrder,
+    createListing,
+    buyListing,
     releaseFund,
     getOrder,
+    getActiveListings,
     getNextOrderId,
     getPlatformFee,
     setPlatformFee,
     getOwner,
     watchOrderCreated,
-    watchFundReleased
+    watchFundReleased,
+    watchListingCreated,
+    watchListingPurchased
   }
 }

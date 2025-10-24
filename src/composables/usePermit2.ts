@@ -16,29 +16,29 @@ export function usePermit2() {
       const account = getAccount(config)
       if (!account.address) throw new Error('Wallet not connected')
 
-      // 使用 SignatureTransfer 不需要預先授權，每次簽名都是獨立的
-      // 使用隨機數 + 時間戳來確保 nonce 唯一性
+      // SignatureTransfer doesn't require pre-approval, each signature is independent
+      // Use random number + timestamp to ensure nonce uniqueness
       const nonce = BigInt(Date.now()) * 1000000n + BigInt(Math.floor(Math.random() * 1000000))
 
-      // 要簽的東西
+      // Data to sign
       const permitTransferFrom: PermitTransferFrom = {
         permitted: {
           token,
           amount,
         },
-        spender: CONTRACTS.ESCROW,  // TODO: 這樣對嗎？
+        spender: CONTRACTS.ESCROW,
         nonce,
         deadline,
       }
 
-      // 把要簽的東西轉成 EIP-712 的格式
+      // Convert to EIP-712 format
       const { domain, types, values } = SignatureTransfer.getPermitData(
         permitTransferFrom,
         CONTRACTS.PERMIT2,
         account.chainId!
       )
 
-      // 用 wagmi 簽名
+      // Sign with wagmi
       const signature = await signTypedData(config, {
         domain: {
           name: domain.name,
@@ -50,7 +50,7 @@ export function usePermit2() {
         message: values as unknown as Record<string, unknown>
       })
 
-      // 返回 permit 給智能合約（不包含 spender，因為鏈上會從 msg.sender 獲取）
+      // Return permit to smart contract (no spender as it's obtained from msg.sender on-chain)
       const permitSingle: PermitSingle = {
         permitted: {
           token: permitTransferFrom.permitted.token as `0x${string}`,
