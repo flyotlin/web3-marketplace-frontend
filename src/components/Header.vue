@@ -16,8 +16,19 @@
         </div>
 
         <div class="flex items-center space-x-4">
-          <div v-if="isConnected" class="text-sm text-gray-600">
-            {{ formatAddress(address!) }}
+          <div v-if="isConnected" class="flex items-center space-x-3">
+            <div v-if="!isCorrectChain" class="flex items-center space-x-2 px-3 py-1 bg-warning bg-opacity-10 rounded-lg">
+              <span class="text-sm text-warning font-medium">⚠️ Wrong Network</span>
+              <button @click="switchToSepolia" class="text-xs text-warning hover:underline">
+                Switch
+              </button>
+            </div>
+            <div v-else class="flex items-center space-x-2 px-3 py-1 bg-success bg-opacity-10 rounded-lg">
+              <span class="text-xs text-success">● Sepolia</span>
+            </div>
+            <div class="text-sm text-gray-600">
+              {{ formatAddress(address!) }}
+            </div>
           </div>
           
           <button
@@ -46,7 +57,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useWallet } from '@/composables/useWallet'
 import { useEscrow } from '@/composables/useEscrow'
 
-const { isConnected, address, connectWallet, disconnectWallet } = useWallet()
+const { isConnected, address, isCorrectChain, connectWallet, disconnectWallet, switchToSepolia } = useWallet()
 const { getOwner } = useEscrow()
 
 const owner = ref<`0x${string}` | null>(null)
