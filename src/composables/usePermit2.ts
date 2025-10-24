@@ -1,88 +1,69 @@
-import { readContract, signTypedData, getAccount } from '@wagmi/core'
+import { signTypedData, getAccount } from '@wagmi/core'
 import { config } from '@/config/wagmi'
 import { CONTRACTS } from '@/config/contracts'
-import { PERMIT2_ABI } from '@/config/abis'
+import { PermitTransferFrom, SignatureTransfer } from '@uniswap/permit2-sdk'
+import type { Address } from 'viem'
 import type { PermitSingle } from '@/types'
 
-export function usePermit2() {
-  const getPermit2Allowance = async (token: `0x${string}`, owner: `0x${string}`) => {
-    try {
-      const result = await readContract(config, {
-        address: CONTRACTS.PERMIT2,
-        abi: PERMIT2_ABI,
-        functionName: 'allowance',
-        args: [owner, token, CONTRACTS.ESCROW]
-      })
-      
-      return {
-        amount: result[0],
-        expiration: result[1],
-        nonce: result[2]
-      }
-    } catch (error) {
-      console.error('Failed to get Permit2 allowance:', error)
-      throw error
-    }
-  }
 
+export function usePermit2() {
   const signPermit2 = async (
-    token: `0x${string}`,
+    token: Address,
     amount: bigint,
     deadline: bigint
-  ): Promise<{ permit: PermitSingle; signature: `0x${string}` }> => {
+  ): Promise<{ permit: PermitSingle; signature: Address }> => {
     try {
       const account = getAccount(config)
       if (!account.address) throw new Error('Wallet not connected')
 
-      const allowance = await getPermit2Allowance(token, account.address)
-      const nonce = allowance.nonce
+      // 使用 SignatureTransfer 不需要預先授權，每次簽名都是獨立的
+      // 使用隨機數 + 時間戳來確保 nonce 唯一性
+      const nonce = BigInt(Date.now()) * 1000000n + BigInt(Math.floor(Math.random() * 1000000))
 
-      const permit: PermitSingle = {
+      // 要簽的東西
+      const permitTransferFrom: PermitTransferFrom = {
         permitted: {
           token,
-          amount
+          amount,
         },
-        nonce: BigInt(nonce),
-        deadline
+        spender: CONTRACTS.ESCROW,  // TODO: 這樣對嗎？
+        nonce,
+        deadline,
       }
 
-      const domain = {
-        name: 'Permit2',
-        chainId: account.chainId!,
-        verifyingContract: CONTRACTS.PERMIT2
-      }
+      // 把要簽的東西轉成 EIP-712 的格式
+      const { domain, types, values } = SignatureTransfer.getPermitData(
+        permitTransferFrom,
+        CONTRACTS.PERMIT2,
+        account.chainId!
+      )
 
-      const types = {
-        PermitSingle: [
-          { name: 'permitted', type: 'TokenPermissions' },
-          { name: 'spender', type: 'address' },
-          { name: 'nonce', type: 'uint256' },
-          { name: 'deadline', type: 'uint256' }
-        ],
-        TokenPermissions: [
-          { name: 'token', type: 'address' },
-          { name: 'amount', type: 'uint256' }
-        ]
-      }
-
-      const message = {
-        permitted: {
-          token: permit.permitted.token,
-          amount: permit.permitted.amount
-        },
-        spender: CONTRACTS.ESCROW,
-        nonce: permit.nonce,
-        deadline: permit.deadline
-      }
-
+      // 用 wagmi 簽名
       const signature = await signTypedData(config, {
-        domain,
+        domain: {
+          name: domain.name,
+          chainId: account.chainId!,
+          verifyingContract: domain.verifyingContract as `0x${string}`
+        },
         types,
-        primaryType: 'PermitSingle',
-        message
+        primaryType: 'PermitTransferFrom',
+        message: values as unknown as Record<string, unknown>
       })
 
-      return { permit, signature }
+      // 返回 permit 給智能合約（不包含 spender，因為鏈上會從 msg.sender 獲取）
+      const permitSingle: PermitSingle = {
+        permitted: {
+          token: permitTransferFrom.permitted.token as `0x${string}`,
+          amount: BigInt(permitTransferFrom.permitted.amount.toString()),
+        },
+        nonce: BigInt(permitTransferFrom.nonce.toString()),
+        deadline: BigInt(permitTransferFrom.deadline.toString()),
+      }
+
+      return { 
+        permit: permitSingle,
+        signature: signature,
+       }
     } catch (error) {
       console.error('Failed to sign Permit2:', error)
       throw error
@@ -90,7 +71,6 @@ export function usePermit2() {
   }
 
   return {
-    getPermit2Allowance,
     signPermit2
   }
 }
