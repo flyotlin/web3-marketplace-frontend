@@ -2,23 +2,24 @@ import { readContract, writeContract, waitForTransactionReceipt, watchContractEv
 import { config } from '@/config/wagmi'
 import { CONTRACTS } from '@/config/contracts'
 import { ESCROW_ABI } from '@/config/abis'
+import type { Address } from 'viem'
 import type { Order, PermitSingle } from '@/types'
 
 export function useEscrow() {
   const createOrder = async (
-    seller: `0x${string}`,
-    token: `0x${string}`,
+    seller: Address,
+    token: Address,
     amount: bigint,
     itemDescription: string,
     permit: PermitSingle,
-    signature: `0x${string}`
+    signature: Address
   ) => {
     try {
       const hash = await writeContract(config, {
         address: CONTRACTS.ESCROW,
         abi: ESCROW_ABI,
         functionName: 'createOrder',
-        args: [seller, token, amount, itemDescription, permit, signature]
+        args: [seller, token, amount, itemDescription, permit, signature] as any
       })
 
       const receipt = await waitForTransactionReceipt(config, { hash })
@@ -35,7 +36,7 @@ export function useEscrow() {
     }
   }
 
-  const releaseFund = async (orderId: bigint) => {
+  const releaseFund = async (orderId: bigint): Promise<{ hash: Address; receipt: any }> => {
     try {
       const hash = await writeContract(config, {
         address: CONTRACTS.ESCROW,
@@ -103,7 +104,7 @@ export function useEscrow() {
       const hash = await writeContract(config, {
         address: CONTRACTS.ESCROW,
         abi: ESCROW_ABI,
-        functionName: 'setPlatformFee',
+        functionName: 'updatePlatformFee',  // 根據 ABI，正確的函數名稱
         args: [newFee]
       })
 
@@ -115,7 +116,7 @@ export function useEscrow() {
     }
   }
 
-  const getOwner = async (): Promise<`0x${string}`> => {
+  const getOwner = async (): Promise<Address> => {
     try {
       const owner = await readContract(config, {
         address: CONTRACTS.ESCROW,
@@ -123,7 +124,7 @@ export function useEscrow() {
         functionName: 'owner'
       })
 
-      return owner as `0x${string}`
+      return owner as Address
     } catch (error) {
       console.error('Failed to get owner:', error)
       throw error
