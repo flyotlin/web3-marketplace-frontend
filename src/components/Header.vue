@@ -8,6 +8,8 @@
           </router-link>
           
           <nav class="hidden md:flex space-x-4">
+            <router-link to="/marketplace" class="nav-link">Marketplace</router-link>
+            <router-link to="/create-listing" class="nav-link">List Item</router-link>
             <router-link to="/create" class="nav-link">Create Order</router-link>
             <router-link to="/buyer" class="nav-link">My Orders</router-link>
             <router-link to="/seller" class="nav-link">My Sales</router-link>

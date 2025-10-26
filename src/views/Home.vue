@@ -3,15 +3,21 @@
     <div class="text-center mb-12">
       <h1 class="text-4xl font-bold mb-4">Escrow Marketplace</h1>
       <p class="text-xl text-gray-600 mb-8">
-        Secure peer-to-peer transactions with on-chain escrow
+        Safe peer-to-peer trading with on-chain escrow
       </p>
       
-      <div class="flex justify-center space-x-4">
-        <router-link to="/create" class="btn btn-primary btn-lg">
-          Create Order
+      <div class="flex flex-wrap justify-center gap-4">
+        <router-link to="/marketplace" class="btn btn-primary btn-lg">
+          🛍️ Browse Market
+        </router-link>
+        <router-link to="/create-listing" class="btn btn-primary btn-lg">
+          📦 List Item
+        </router-link>
+        <router-link to="/create" class="btn btn-secondary btn-lg">
+          📝 Create Order
         </router-link>
         <router-link to="/buyer" class="btn btn-secondary btn-lg">
-          My Orders
+          📋 My Orders
         </router-link>
       </div>
     </div>
@@ -21,15 +27,15 @@
         <div class="text-4xl mb-4">🔒</div>
         <h3 class="text-lg font-semibold mb-2">Secure Escrow</h3>
         <p class="text-sm text-gray-600">
-          Funds locked on-chain until delivery confirmed
+          Funds locked on-chain until delivery confirmation
         </p>
       </div>
 
       <div class="card text-center">
         <div class="text-4xl mb-4">⚡</div>
-        <h3 class="text-lg font-semibold mb-2">Gasless Approval</h3>
+        <h3 class="text-lg font-semibold mb-2">Gasless Authorization</h3>
         <p class="text-sm text-gray-600">
-          Use Permit2 for seamless token transfers
+          Seamless token transfer using Permit2
         </p>
       </div>
 
@@ -42,61 +48,73 @@
       </div>
     </div>
 
-    <div class="card">
-      <h2 class="text-2xl font-bold mb-4">How It Works</h2>
+    <div class="card mb-6">
+      <h2 class="text-2xl font-bold mb-4">Two Trading Modes</h2>
       
-      <div class="space-y-6">
-        <div class="flex items-start space-x-4">
-          <div class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold">
-            1
-          </div>
-          <div>
-            <h3 class="font-semibold mb-1">Create Order</h3>
-            <p class="text-sm text-gray-600">
-              Buyer creates an order with seller address, token, amount, and item description
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-start space-x-4">
-          <div class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold">
-            2
-          </div>
-          <div>
-            <h3 class="font-semibold mb-1">Sign Permit</h3>
-            <p class="text-sm text-gray-600">
-              Sign Permit2 message to authorize token transfer (no gas required)
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-start space-x-4">
-          <div class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold">
-            3
-          </div>
-          <div>
-            <h3 class="font-semibold mb-1">Funds Locked</h3>
-            <p class="text-sm text-gray-600">
-              Tokens transferred to escrow contract and locked until release
-            </p>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="border border-gray-200 rounded-lg p-6">
+          <h3 class="text-lg font-semibold mb-3 flex items-center">
+            <span class="text-2xl mr-2">🛍️</span>
+            Marketplace Mode (Recommended)
+          </h3>
+          <ol class="space-y-3 text-sm">
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">1.</span>
+              <span><strong>Seller Lists Item</strong> - Set price and description, no payment required</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">2.</span>
+              <span><strong>Buyer Browses & Purchases</strong> - Browse marketplace and buy items</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">3.</span>
+              <span><strong>Funds Locked</strong> - Buyer's payment enters escrow</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">4.</span>
+              <span><strong>Confirm Receipt</strong> - Seller receives payment after buyer confirmation</span>
+            </li>
+          </ol>
+          <div class="mt-4">
+            <router-link to="/marketplace" class="text-primary hover:underline text-sm">
+              → Browse Marketplace
+            </router-link>
           </div>
         </div>
 
-        <div class="flex items-start space-x-4">
-          <div class="flex-shrink-0 w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center font-bold">
-            4
-          </div>
-          <div>
-            <h3 class="font-semibold mb-1">Release Payment</h3>
-            <p class="text-sm text-gray-600">
-              After receiving item, buyer releases funds to seller (minus platform fee)
-            </p>
+        <div class="border border-gray-200 rounded-lg p-6">
+          <h3 class="text-lg font-semibold mb-3 flex items-center">
+            <span class="text-2xl mr-2">📝</span>
+            Direct Order Mode
+          </h3>
+          <ol class="space-y-3 text-sm">
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">1.</span>
+              <span><strong>Buyer Creates Order</strong> - Specify seller address, token and amount</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">2.</span>
+              <span><strong>Sign Permit2</strong> - Authorize token transfer (gasless)</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">3.</span>
+              <span><strong>Funds Escrowed</strong> - Tokens locked in contract</span>
+            </li>
+            <li class="flex items-start">
+              <span class="font-semibold text-primary mr-2">4.</span>
+              <span><strong>Release Payment</strong> - Release funds to seller upon receipt</span>
+            </li>
+          </ol>
+          <div class="mt-4">
+            <router-link to="/create" class="text-primary hover:underline text-sm">
+              → Create Direct Order
+            </router-link>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="card mt-6">
+    <div class="card">
       <h2 class="text-xl font-bold mb-4">Supported Tokens</h2>
       <div class="grid md:grid-cols-2 gap-4">
         <div v-for="token in TOKENS" :key="token.address" class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">

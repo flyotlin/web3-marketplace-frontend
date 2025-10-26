@@ -179,7 +179,7 @@ const handleSubmit = async () => {
 
   // Double check network before submitting
   if (!isCorrectChain.value) {
-    showToast('請先切換到 Sepolia 網路', 'error')
+    showToast('Please switch to Sepolia network first', 'error')
     return
   }
 
@@ -188,7 +188,7 @@ const handleSubmit = async () => {
 
     // Validate seller address
     if (!form.value.seller.match(/^0x[a-fA-F0-9]{40}$/)) {
-      showToast('賣家地址格式無效', 'error')
+      showToast('Invalid seller address format', 'error')
       return
     }
 
@@ -204,12 +204,12 @@ const handleSubmit = async () => {
     })
 
     if (balance < amount) {
-      showToast('Token 餘額不足', 'error')
+      showToast('Insufficient token balance', 'error')
       return
     }
 
     // Check if token is approved for Permit2
-    showToast('檢查 Token 授權狀態...', 'info')
+    showToast('Checking token approval status...', 'info')
     
     const allowance = await readContract(config, {
       address: form.value.token as `0x${string}`,
@@ -220,7 +220,7 @@ const handleSubmit = async () => {
 
     // If not approved or insufficient allowance, request approval
     if (allowance < amount) {
-      showToast('需要授權 Token 給 Permit2，請確認交易...', 'info')
+      showToast('Token approval needed for Permit2, please confirm transaction...', 'info')
       
       const { writeContract: writeContract2 } = await import('@wagmi/core')
       const approveHash = await writeContract2(config, {
@@ -230,13 +230,13 @@ const handleSubmit = async () => {
         args: [CONTRACTS.PERMIT2, BigInt('0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff')] // Max approval
       })
 
-      showToast('等待授權交易確認...', 'info')
+      showToast('Waiting for approval transaction confirmation...', 'info')
       const { waitForTransactionReceipt: waitForTx } = await import('@wagmi/core')
       await waitForTx(config, { hash: approveHash })
-      showToast('Token 授權成功！', 'success')
+      showToast('Token approval successful!', 'success')
     }
 
-    showToast('請簽署 Permit2 訊息...', 'info')
+    showToast('Please sign Permit2 message...', 'info')
 
     // Sign Permit2
     const deadline = BigInt(Math.floor(Date.now() / 1000) + 3600) // 1 hour
@@ -246,7 +246,7 @@ const handleSubmit = async () => {
       deadline
     )
 
-    showToast('正在創建訂單...', 'info')
+    showToast('Creating order...', 'info')
 
     // Create order
     console.log('========== createOrder 參數 ==========')
@@ -258,7 +258,7 @@ const handleSubmit = async () => {
     console.log('signature:', signature)
     console.log('======================================')
     
-    const result = await createOrder(
+    await createOrder(
       form.value.seller as `0x${string}`,
       form.value.token as `0x${string}`,
       amount,
@@ -267,7 +267,7 @@ const handleSubmit = async () => {
       signature
     )
 
-    showToast('訂單創建成功！', 'success')
+    showToast('Order created successfully!', 'success')
 
     // Navigate to buyer orders
     setTimeout(() => {
@@ -277,13 +277,13 @@ const handleSubmit = async () => {
     console.error('Failed to create order:', error)
     
     // More detailed error messages
-    let errorMessage = '創建訂單失敗'
+    let errorMessage = 'Failed to create order'
     if (error.message?.includes('User rejected')) {
-      errorMessage = '用戶取消了交易'
+      errorMessage = 'User rejected transaction'
     } else if (error.message?.includes('insufficient funds')) {
-      errorMessage = 'Gas 費用不足'
+      errorMessage = 'Insufficient gas fees'
     } else if (error.message?.includes('execution reverted')) {
-      errorMessage = '交易被拒絕。可能原因：\n1. Permit2 簽名無效\n2. Token 授權不足\n3. 合約狀態檢查失敗'
+      errorMessage = 'Transaction rejected. Possible reasons:\n1. Invalid Permit2 signature\n2. Insufficient token approval\n3. Contract state check failed'
     } else if (error.shortMessage) {
       errorMessage = error.shortMessage
     }
